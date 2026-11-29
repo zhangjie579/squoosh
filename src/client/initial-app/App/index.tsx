@@ -15,6 +15,7 @@ import 'shared/custom-els/loading-spinner';
 const ROUTE_EDITOR = '/editor';
 
 const compressPromise = import('client/lazy-app/Compress');
+const batchPromise = import('client/lazy-app/Batch');
 const swBridgePromise = import('client/lazy-app/sw-bridge');
 
 function back() {
@@ -27,7 +28,9 @@ interface State {
   awaitingShareTarget: boolean;
   file?: File;
   isEditorOpen: Boolean;
+  isBatchOpen: boolean;
   Compress?: typeof import('client/lazy-app/Compress').default;
+  Batch?: typeof import('client/lazy-app/Batch').default;
 }
 
 export default class App extends Component<Props, State> {
@@ -36,6 +39,7 @@ export default class App extends Component<Props, State> {
       'share-target',
     ),
     isEditorOpen: false,
+    isBatchOpen: location.pathname === '/batch',
     file: undefined,
     Compress: undefined,
   };
@@ -52,6 +56,8 @@ export default class App extends Component<Props, State> {
       .catch(() => {
         this.showSnack('Failed to load app');
       });
+
+    batchPromise.then(({ default: Batch }) => this.setState({ Batch }));
 
     swBridgePromise.then(async ({ offliner, getSharedImage }) => {
       offliner(this.showSnack);
@@ -95,7 +101,15 @@ export default class App extends Component<Props, State> {
   };
 
   private onPopState = () => {
-    this.setState({ isEditorOpen: location.pathname === ROUTE_EDITOR });
+    this.setState({
+      isEditorOpen: location.pathname === ROUTE_EDITOR,
+      isBatchOpen: location.pathname === '/batch',
+    });
+  };
+
+  private openBatch = () => {
+    history.pushState(null, '', '/batch');
+    this.setState({ isBatchOpen: true, isEditorOpen: false });
   };
 
   private openEditor = () => {
@@ -109,7 +123,7 @@ export default class App extends Component<Props, State> {
 
   render(
     {}: Props,
-    { file, isEditorOpen, Compress, awaitingShareTarget }: State,
+    { file, isEditorOpen, isBatchOpen, Compress, Batch, awaitingShareTarget }: State,
   ) {
     const showSpinner = awaitingShareTarget || (isEditorOpen && !Compress);
 
@@ -118,12 +132,19 @@ export default class App extends Component<Props, State> {
         <file-drop onfiledrop={this.onFileDrop} class={style.drop}>
           {showSpinner ? (
             <loading-spinner class={style.appLoader} />
+          ) : isBatchOpen ? (
+            Batch && <Batch onBack={back} />
           ) : isEditorOpen ? (
             Compress && (
               <Compress file={file!} showSnack={this.showSnack} onBack={back} />
             )
           ) : (
-            <Intro onFile={this.onIntroPickFile} showSnack={this.showSnack} />
+            <div class={style.introWrapper}>
+              <button class={style.batchButton} onClick={this.openBatch}>
+                选择目录批量压缩
+              </button>
+              <Intro onFile={this.onIntroPickFile} showSnack={this.showSnack} />
+            </div>
           )}
           <snack-bar ref={linkRef(this, 'snackbar')} />
         </file-drop>

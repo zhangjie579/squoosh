@@ -1,0 +1,9 @@
+Squoosh Batch Chrome 应用
+
+1. 双击 launch.command。脚本会打开 Chrome 中的本地安装页面。
+2. 点击 Chrome 地址栏右侧的“安装 Squoosh Batch”，完成安装。
+3. 以后从 Chrome 应用列表启动，点击“选择目录批量压缩”。
+
+安装和更新时需要本地服务；服务空闲 5 分钟后自动退出。安装后网页和编解码资源已缓存，可离线使用。如果清除了 Chrome 站点数据，再运行 launch.command 恢复缓存。
+
+需要系统安装 Google Chrome 和 Node.js。图片只在本机处理。

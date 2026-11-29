@@ -55,8 +55,10 @@ interface Output {
 const toOutput: Output = {
   'index.html': renderPage(<IndexPage />),
   'manifest.json': JSON.stringify({
-    name: 'Squoosh',
-    short_name: 'Squoosh',
+    name: 'Squoosh Batch',
+    short_name: 'Squoosh Batch',
+    id: '/squoosh-batch',
+    scope: '/',
     start_url: '/?utm_medium=PWA&utm_source=launcher',
     display: 'standalone',
     orientation: 'any',
@@ -76,7 +78,7 @@ const toOutput: Output = {
       },
     ],
     description:
-      'Compress and compare images with different codecs, right in your browser.',
+      'Compress a whole directory of images locally with Squoosh codecs.',
     lang: 'en',
     categories: ['photo', 'productivity', 'utilities'],
     screenshots,

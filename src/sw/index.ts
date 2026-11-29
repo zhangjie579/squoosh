@@ -59,6 +59,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  if (url.pathname === '/batch' && event.request.mode === 'navigate') {
+    event.respondWith(
+      caches.match('/').then((cached) => cached || fetch('/')),
+    );
+    return;
+  }
+
   if (
     url.pathname === '/' &&
     url.searchParams.has('share-target') &&

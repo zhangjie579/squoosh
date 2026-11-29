@@ -3,6 +3,7 @@ node_modules
 *.scss.d.ts
 *.css.d.ts
 build
+dist
 *.o
 .DS_Store
 

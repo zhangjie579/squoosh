@@ -23,7 +23,7 @@ async function main() {
 main();
 
 // Analytics
-{
+if (!new URL(location.href).searchParams.has('desktop') && location.hostname !== 'localhost') {
   // Determine the current display mode.
   const displayMode =
     navigator.standalone ||
